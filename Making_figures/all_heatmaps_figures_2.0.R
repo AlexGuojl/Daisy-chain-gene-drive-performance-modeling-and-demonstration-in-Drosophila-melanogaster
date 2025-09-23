@@ -2,16 +2,11 @@ rm(list = ls())
 library(dplyr)
 library(ggplot2)
 library(ggpubr)
-#输入原始数据，GL or nonGL，varied_parameter
-#输入原始数据，GL or nonGL，varied_parameter
-
-
-
 
 heatmap <- function(df, is_gl_or_not,varied_parameter) {
   if (is_gl_or_not=="non_GL"){  #get parameters and pop_size
     df1 <- df[-1,]
-    ##8是dropsize，9是embres
+    
     parameter_varied<- select(df1,V9)
     drop_varied<- select(df1,V8)
     
@@ -19,18 +14,17 @@ heatmap <- function(df, is_gl_or_not,varied_parameter) {
     drop_varied$drop_size <- drop_varied$V8
     
     df_parameters <- cbind(drop_varied,parameter_varied)
-    df_parameters <- select(df_parameters,drop_size,V9)#选择修改的两个参数
+    df_parameters <- select(df_parameters,drop_size,V9)
     
     #df_parameters$drop_size <- as.numeric(df_parameters$drop_size)
     # df_parameters$V9<- as.numeric( df_parameters$V9)
     #next：提取pop_size
-    interval <- 9#每9列提取一次，永远不变
-    # 使用 seq() 函数生成要选取的列索引
+    interval <- 9#
+    
     selected_columns <- seq(3, ncol(df1), by = interval)
-    # 根据列索引选取dataframe的几列，生成只含有popsize的dataframe：df_pop
     df_pop <- df1[, selected_columns]
     
-    #接下来：提取popsize最小值，看看是不是0
+    #
     df_pop <- as.data.frame(lapply(df_pop, as.numeric))
     
     popsize_min <- vector()
@@ -45,7 +39,6 @@ heatmap <- function(df, is_gl_or_not,varied_parameter) {
     
     df_mean_pop<-aggregate(df_parameters$pop_size, by=list(df_parameters$drop_size,
                                                            df_parameters$V9),mean) 
-    #十次重复里的平均成功率！！
     df_mean_pop$successful_rate <- df_mean_pop$x
     
     x_label = "Relative Release Size"
@@ -56,17 +49,17 @@ heatmap <- function(df, is_gl_or_not,varied_parameter) {
                            colors = c("#330033","#CC66FF", "#f6f5ee","#FFCC66","#CC0000"))+ #"#FFF5F0","#FCBBA1","#A50F15"))+  # colors = c("#1c54a8", "#f6f5ee","#ee2d2a"))+
       theme_classic()+
       labs(x = x_label, y = y_label,title = " ",fill = "Population Elimination Rate") +theme(
-        axis.text = element_text(size = 14),       # 坐标轴刻度
-        axis.title = element_text(size = 15),      # 坐标轴标题
-        legend.text = element_text(size = 14),     # 图例刻度
+        axis.text = element_text(size = 14),       # 
+        axis.title = element_text(size = 15),      # 
+        legend.text = element_text(size = 14),     # 
         legend.title = element_text(size = 16),
-        plot.title = element_text(size = 16)     # 图例标题
+        plot.title = element_text(size = 16)     # 
       )
     return(p_heatmaps)
   }
-  else{  #此时提取的应该是最大gl而不是最小的pop_size!!!稍后改
+  else{  #
     df1 <- df[-1,]
-    ##8是dropsize，9是emb_res, parameters无需更改！！
+    
     parameter_varied<- select(df1,V9)
     drop_varied<- select(df1,V8)
     
@@ -74,13 +67,11 @@ heatmap <- function(df, is_gl_or_not,varied_parameter) {
     drop_varied$drop_size <- drop_varied$V8
     
     df_parameters <- cbind(drop_varied,parameter_varied)
-    df_parameters <- select(df_parameters,drop_size,V9)#选择修改的两个参数
+    df_parameters <- select(df_parameters,drop_size,V9)#
     
-    interval <- 10#每9列提取一次，永远不变
-    # 使用 seq() 函数生成要选取的列索引
+    interval <- 10
+   
     selected_columns <- seq(10, ncol(df1), by = interval)
-    
-    # 根据列索引选取dataframe的几列，生成只含有popsize的dataframe：df_pop
     df_gl <- df1[, selected_columns]
     df_gl<-as.data.frame(lapply(df_gl, as.numeric))
     is.nan.data.frame <- function(x)
@@ -109,21 +100,16 @@ heatmap <- function(df, is_gl_or_not,varied_parameter) {
       scale_fill_gradientn(values = c(0,0.5,1),limits = c(-0.01,1.1),
                            colors =c("#330033","#CC66FF", "#f6f5ee","#FFCC66","#CC0000"))+theme_classic()+ #c("#54278F", "#f6f5ee","#FEC44F"))
       labs(x = x_label, y = y_label,title = " ",fill = "Maximum Genetic Load")  +theme(
-        axis.text = element_text(size = 14),       # 坐标轴刻度
-        axis.title = element_text(size = 15),      # 坐标轴标题
-        legend.text = element_text(size = 14),     # 图例刻度
+        axis.text = element_text(size = 14),       # 
+        axis.title = element_text(size = 15),      # 
+        legend.text = element_text(size = 14),     # 
         legend.title = element_text(size = 16),
-        plot.title = element_text(size = 16)  # 图例标题
+        plot.title = element_text(size = 16)  # 
       )
     return(p_heatmaps)
   }
 }
-
-
-
-
 #“Drop Size” should be “Relative Release Size
-#这张图怪的原因是把0.99超高释放量中释放的drive个体也算进了population中！！
 heatmap_onedim_meanpop <- function(df, varied_parameter) {
   library(scales)
   df <- df[-1,]
@@ -161,11 +147,11 @@ heatmap_onedim_meanpop <- function(df, varied_parameter) {
     scale_fill_gradientn(colors = c("#1c54a8", "#f6f5ee", "#ee2d2a"), limits = (c(lowest_pop-0.001,highest_pop+0.001)),
                          values = rescale(c(10200, 9800, 9400))) + 
     theme_classic()+  labs(x = x_label, y = y_label,title = " ",fill = "Average Population Size") +theme(
-      axis.text = element_text(size = 14),       # 坐标轴刻度
-      axis.title = element_text(size = 15),      # 坐标轴标题
-      legend.text = element_text(size = 14),     # 图例刻度
+      axis.text = element_text(size = 14),       # 
+      axis.title = element_text(size = 15),      # 
+      legend.text = element_text(size = 14),     # 
       legend.title = element_text(size = 16),
-      plot.title = element_text(size = 16)     # 图例标题
+      plot.title = element_text(size = 16)     # 
     )
   p_heatmaps
 }
@@ -179,31 +165,19 @@ heatmap_onedim <- function(df, varied_parameter) {
                  "decrease_proportion")
   df$drop_size <- as.numeric(df$drop_size)
   df$drop_size[which(df$drop_size == 0.99)] <- 1.00
-  
-  #数据分析与绘图
-  #数据结构：每组dropsize和drop radius对应50个generations，每个generation对应50个slices
-  #首先——遍历整个数据框，对ds大于0.9的标记为1，else则标记为0
+
   df <- df %>%
     mutate(width = ifelse(as.numeric(decrease_proportion) >= 0.9, 1, 0))
-  #df1 <- filter(df,as.numeric(df$drop_size) == 0)
-  #return(df1)}
-  
-  #dataframe有drop_size、drop_radius、decrease_proportion,width，generation和slice几列，需要
-  #根据drop_size、drop_radius、decrease_proportion和generation这四个分组元素，对每一个slice里的width求平均值，获得新的df，保存为df_meanwidth
-  #接下来再根据dropsize,dropradius和ganeration分组，对分组内每一个generation内的width求和，和存储为sum_width
-  #接下来找出不同drop_size和drop_radius所对应的最大的sum_width，绘制热图
-  #根据drop_size、drop_radius、slice和generation这四个分组元素，
-  #对每一个slice里的width求平均值，获得新的df，保存为df_meanwidth
-  #(df = heatmap_1d_dd)
+
   df_meanwidth <- df %>%
     group_by(drop_size, .[[5]],slice, generation) %>%
     summarize(mean_width = mean(width))
   
-  #接下来再根据dropsize,dropradius和ganeration分组，对分组内每一个generation内的width求和，和存储为sum_width
+  #
   sum_width_df <- df_meanwidth %>%
     group_by(drop_size, .[[2]], generation) %>%
     summarize(sum_width = sum(mean_width))
-  # 最终得到的max_sum_width DataFrame 包含不同 drop_size 和 drop_radius 组合的最大 sum_width 值
+  # 
   max_sum_width <- sum_width_df %>%
     group_by(drop_size, .[[2]]) %>%
     summarize(max_sum_width = max(sum_width))
@@ -216,24 +190,22 @@ heatmap_onedim <- function(df, varied_parameter) {
   #max_sum_width$drop_width <- 50*max_sum_width$drop_radius
   p_heatmaps <- ggplot(max_sum_width, aes(x = as.numeric(drop_size), y = varied_parameter)) + 
     geom_tile(aes(fill = max_sum_width)) + 
-    scale_fill_gradientn(values = scales::rescale(c(0, 3.8, 7.9)),  # 将 (0, 3, 6) 映射到 [0, 1] 范围内
+    scale_fill_gradientn(values = scales::rescale(c(0, 3.8, 7.9)),  
                          limits = c(0, 7.9),  
                          colors = c("#1c54a8", "#f6f5ee", "#ee2d2a"))+ 
     theme_classic() +
     #xlab("Drop Size") +
     #ylab(varied_parameter)+
     labs(x = x_label, y = y_label,title = " ",fill = "Max Width of Suppression") +theme(
-      axis.text = element_text(size = 14),       # 坐标轴刻度
-      axis.title = element_text(size = 15),      # 坐标轴标题
-      legend.text = element_text(size = 14),     # 图例刻度
+      axis.text = element_text(size = 14),       # 
+      axis.title = element_text(size = 15),      # 
+      legend.text = element_text(size = 14),     # 
       legend.title = element_text(size = 16),
-      plot.title = element_text(size = 16)     # 图例标题
+      plot.title = element_text(size = 16)     # 
     )
   
   
   sum_width_df1 <- subset(sum_width_df, drop_size == 0.9)
-  #找出每一个.[[2]]对应的最大sum_width所对应的generation
-  # 找出每个 .[[2]] 对应的最大 sum_width 所对应的 generation
   sum_width_df2<-sum_width_df1 %>%
     group_by(.[[2]]) %>%
     slice(which.max(sum_width)) %>%
@@ -267,9 +239,7 @@ heatmap_onedim <- function(df, varied_parameter) {
   plots[[2]] <- pline1
   return(plots)
 }
-
 box_inheritance2 <- function(df) {
-  
   group_stats <- df %>%
     group_by(Line, Gender) %>%
     summarise(
@@ -295,7 +265,7 @@ box_inheritance2 <- function(df) {
   group_stats <- group_stats %>%
     mutate(
       label = sprintf("%.1f%% ± %.1f", mean, (conf.high - conf.low) / 2),
-      y_position = conf.high - 40  # 比原来的 conf.high 向下移 30 个单位
+      y_position = conf.high - 40  
     )
   box_in <- ggplot(df, aes(x = as.factor(Gender), y = 100*Inheritance_Rate, fill = Gender, size = num_offspring, alpha = 0.6)) +
     geom_jitter(aes(fill = Gender), width = 0.2, shape = 21) +
@@ -313,7 +283,7 @@ box_inheritance2 <- function(df) {
     ) +
     scale_size(range = c(1, 10)) +
     ylim(0, 101) +
-    facet_wrap(~ Line, scales = "free_x") +  # 按 Line 分面
+    facet_wrap(~ Line, scales = "free_x") +  
     theme_classic() +
     theme(
       axis.title.x = element_text(size = 18),
@@ -333,27 +303,17 @@ box_inheritance2 <- function(df) {
 }
 
 
-####embryo heatmap panmictic
-setwd("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/publish_scale_nongl_data/publish_scale_emb_0402_bino_m8_lethal")
-#emb_total1 <-  read.csv("emb_nonGL.csv",
-                        stringsAsFactors=F, header=F)
-#emb_total2 <-  read.csv("emb0_nongl.csv",
-                        stringsAsFactors=F, header=F)
-#emb_total <- rbind(emb_total2,emb_total1)
-
+######################################################################Figure 2 embryo resistance rate################################################################
 
 emb_total <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/0824_pub_emb/emb_pubscale.csv",
                         stringsAsFactors=F, header=F)
 emb_total[] <- lapply(emb_total, as.numeric)
 pemb <- heatmap(emb_total,"non_GL","Embryo_Resistance_Rate")
-#+labs(title = "Embryo Resistance Rate")
 pemb
-
 
 
 emb_total <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/0824_pub_embGL/emb_GL_pubscale.csv",
                        stringsAsFactors=F, header=F)
-
 emb_total[] <- lapply(emb_total, as.numeric)
 pemb <- heatmap(emb_total,"GL","Embryo_Resistance_Rate")
 
@@ -361,43 +321,44 @@ pemb
 
 
 
+#########################################################Figure 2 drive conversion rate################################################################
 
 setwd("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/publish_scale_nongl_data/publish_scale_con_0402_bino_m8_lethal")
 con_total <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/0824_pub_con/0824_pub_con.csv",
                        stringsAsFactors=F, header=F)
 
 con_total[] <- lapply(con_total, as.numeric)
-pcon <- heatmap(con_total,"non_GL","Conversion_Rate")
+pcon <- heatmap(con_total,"non_GL","Drive_Conversion_Rate")
 pcon
 
+con_total <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/0824_pub_conGL/con_GL_pubscale.csv",
+                       stringsAsFactors=F, header=F)
+con_total[] <- lapply(con_total, as.numeric)
+pcongl <- heatmap(con_total,"GL","Conversion_Rate")
+pcongl
 
 
-##画图：固定release size，
+##########################################################################################Figure S1########################################################################################################################
+
 con_total <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/0824_pub_con/0824_pub_con.csv",
                        stringsAsFactors=F, header=F)
 con_total[] <- lapply(con_total, as.numeric)
 colnames_con<- con_total[1,]
 con_total_values <- con_total[-1,]
-#筛选release = 0.6,0.65,0.7
-#conversion > 0.75(0.8, 0.85, 0.9, 0.95,1.00)
-#提取conversion_rate, non-drive element，cas9，generation,
-#提取第1、3、4、8列
-#筛选第七列=0.6时的dataframe，记为df1
-#提取df1的1、3、4、8列（每隔8列提取一次）
+
 con_total_d06 <- con_total_values[con_total_values[[8]] == 0.6, ]
 con_total_d065 <- con_total_values[con_total_values[[8]] == 0.65, ]
 con_total_d07 <- con_total_values[con_total_values[[8]] == 0.7, ]
-#按conversion分组，分别整合
-#conversion+generation
-#conversion+freq1
-#conversion+freq2
+
 line_con <- function(df,title){
   selected_columns_dr1 <- c(
     seq(85, ncol(df), by = 9)
   )
   df_dr1 <- df[, sort(selected_columns_dr1)]
   df_dr1$con <- df[,90]
-  df_dr1[is.na(df_dr1)] <- 0.0
+  #df_dr1[is.na(df_dr1)] <- 0.0
+  #see remove na make better
+  df_dr1 <- na.omit(df_dr1)
   colnames(df_dr1) <- as.character(1:42)
   df_long_dr1 <- df_dr1 %>%
     pivot_longer(
@@ -414,7 +375,8 @@ line_con <- function(df,title){
   )
   df_dr2 <- df[, sort(selected_columns_dr2)]
   df_dr2$con <- df[,90]
-  df_dr2[is.na(df_dr2)] <- 0.0
+  df_dr2 <- na.omit(df_dr2)
+  #df_dr2[is.na(df_dr2)] <- 0.0
   colnames(df_dr2) <- as.character(1:42)
   df_long_dr2 <- df_dr2 %>%
     pivot_longer(
@@ -441,8 +403,8 @@ line_con <- function(df,title){
     geom_line(size = 1.2) +
     theme_classic() +
     scale_color_gradient(
-      low = "#FFD4CC",   # #FF6F61 的浅色版本
-      high = "#FF6F61"   # 基色本身（深）
+      low = "#FFD4CC",   # # 
+      high = "#FF6F61"   # 
     ) +
     labs(
       title = title,
@@ -460,8 +422,8 @@ line_con <- function(df,title){
   p2 <-   ggplot(mean_dr2, aes(
     x = as.numeric(generation),
     y = as.numeric(mean_freq2),
-    color = as.numeric(conversion),   # 转换成数值，方便映射连续色
-    group = conversion                # 保证不同 conversion 各自成线
+    color = as.numeric(conversion),   
+    group = conversion               
   )) +
     geom_line(size = 1.2) +
     theme_classic() +
@@ -491,81 +453,9 @@ line_con(con_total_d065,"Relative Release Size = 0.65")
 line_con(con_total_d07,"Relative Release Size = 0.70")
 
 
-#提取一下con = 0.80的时候
-#做一个population size的table
-df <- con_total_d06 
-selected_columns_pop <- c(
-seq(84, ncol(df), by = 9)
-)
-df_pop <- df[, sort(selected_columns_pop)]
-df_pop$con <- df[,90]
-colnames(df_pop) <- as.character(1:42)
-df_long_pop <- df_pop %>%
-  pivot_longer(
-    cols = 1:41,                 
-    names_to = "generation",
-    values_to = "pop_size"
-  ) %>%
-  mutate(generation = as.numeric(generation)) %>%
-  rename(conversion = `42`) %>%  
-  select(conversion, generation, pop_size)
-df_long_pop <- filter(df_long_pop,df_long_pop$conversion == 0.8)
-mean_pop <- df_long_pop %>% 
-  group_by( generation,conversion) %>%
-  summarize(mean_pop = mean(as.numeric(pop_size)))
 
+#########################################################Figure 2 somatic fitness################################################################
 
-
-selected_columns_dr1 <- c(
-  seq(85, ncol(df), by = 9)
-)
-df_dr1 <- df[, sort(selected_columns_dr1)]
-df_dr1$con <- df[,90]
-df_dr1[is.na(df_dr1)] <- 0.0
-colnames(df_dr1) <- as.character(1:42)
-df_long_dr1 <- df_dr1 %>%
-  pivot_longer(
-    cols = 1:41,                 
-    names_to = "generation",
-    values_to = "dr1_frequency"
-  ) %>%
-  mutate(generation = as.numeric(generation)) %>%
-  rename(conversion = `42`) %>%  
-  select(conversion, generation, dr1_frequency)
-df_long_dr1<- filter(df_long_dr1,df_long_dr1$conversion == 0.80)
-mean_dr1 <- df_long_dr1 %>% 
-  group_by( generation,conversion) %>%
-  summarize(mean_dr1 = mean(as.numeric(dr1_frequency)))
-
-ggplot(mean_pop, aes(
-  x = as.numeric(generation),
-  y = as.numeric(mean_pop))) +
-  geom_line(size = 1.2) +
-  theme_classic() +ggplot(mean_dr1, aes(
-  x = as.numeric(generation),
-  y = as.numeric(mean_dr1))) +
-  geom_line(size = 1.2) +
-  theme_classic() 
-
-
-
-
-
-
-
-#con_total <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/0410_gl_data/con_GL_pubscale.csv",
- #                      stringsAsFactors=F, header=F)
-con_total <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/0824_pub_conGL/con_GL_pubscale.csv",
-                       stringsAsFactors=F, header=F)
-con_total[] <- lapply(con_total, as.numeric)
-pcongl <- heatmap(con_total,"GL","Conversion_Rate")
-pcongl
-
-
-
-#setwd("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/0229_pan_som/som_data_sup1")
-#setwd("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/som_data_sup/")
-#setwd("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/publish_scale_som_0402")
 som_total <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/0824_pub_som/som_nonGL.csv",
                        stringsAsFactors=F, header=F)
 som_total[] <- lapply(som_total, as.numeric)
@@ -583,7 +473,9 @@ psom
 
 
 
-#setwd("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_SPA/heatmaps_1d/publish_scale_data/publishscale_data_embryo_0408")
+#########################################################Figure 3 embryo resistance rate################################################################
+
+
 df_emb <- read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_SPA/heatmaps_1d/1d_pubemb_0826/1d_embryo_pubscale_0826.csv",stringsAsFactors=F, header=F)
 df_emb1 <- read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_SPA/heatmaps_1d/1d_pubemb_0826/1d_embryo_pubscale_0901.csv",stringsAsFactors=F, header=F)
 df_emb_final <- rbind(df_emb,df_emb1)
@@ -591,6 +483,8 @@ p_emb_1d_heatmaps<- heatmap_onedim(df_emb_final, "Embryo_Resistance_Rate")[1]
 p_emb_1d_meanpop<- heatmap_onedim_meanpop(df_emb_final, "Embryo_Resistance_Rate")
 p_emb_1d_meanpop+xlab("Relative Release Size")
 p_emb_1d_heatmaps
+
+#########################################################Figure 3 somatic fitness################################################################
 
 df_som_20reps<-read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_SPA/heatmaps_1d/1d_pubsom_0826/1d_somatic_pubscale_0826.csv",stringsAsFactors=F, header=F)
 df_som_20reps1<-read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_SPA/heatmaps_1d/1d_pubsom_0826/1d_somatic_pubscale_0901.csv",stringsAsFactors=F, header=F)
@@ -600,6 +494,8 @@ p_somatic_mult_f_1d<- heatmap_onedim(df_som_20reps_final, "Female_Heterozygote_F
 p_somatic_1d_meanpop<- heatmap_onedim_meanpop(df_som_20reps_final, "Female_Heterozygote_Fitness")
 p_somatic_mult_f_1d
 p_somatic_1d_meanpop+xlab("Relative Release Size")
+
+#########################################################Figure 3 drive conversion rate################################################################
 
 df_con_20reps<-read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_SPA/heatmaps_1d/1d_pubcon_0826/1d_conversion_pubscale_0826.csv",stringsAsFactors=F, header=F)
 df_con_20reps1<-read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_SPA/heatmaps_1d/1d_pubcon_0826/1d_conversion_pubscale_0901.csv",stringsAsFactors=F, header=F)
@@ -612,8 +508,7 @@ p_con_1d_meanpop+xlab("Relative Release Size")
 
 
 
-
-#比一下conversion = 0.1，0.5和1.0的
+################################################################Figure S2#######################################################################
 df_con_20reps_values <- df_con_20reps_final[-1,]
 df_con_20reps_values<- df_con_20reps_values[,-12]
 names(df_con_20reps_values) <- c("result","size_all","generation" , "drop_size","conversion_rates","slice" ,
@@ -645,20 +540,23 @@ linepop_all$conversion_rates <- as.factor(linepop_all$conversion_rates)
 
 x_label<- "Generation"
 y_label1<- "Average Population Size"
+
 p_1dpop_line <- ggplot(linepop_all, aes(x = as.numeric(generation), y = as.numeric(mean_pop_size), color = conversion_rates)) +
   geom_line(size = 1.2) +
-  theme_classic() +
+  theme_classic() +ylim(0,10500)+
   scale_color_manual(values = c(
     "0.1" = "#FC9272",
     "0.5" = "#EF3B2C",
     "1" = "#67000D"
-  ))       +labs(x = x_label, y = y_label1,color = "Conversion Rate") +theme(
-    axis.text = element_text(size = 14),       # 坐标轴刻度
-    axis.title = element_text(size = 15),      # 坐标轴标题
-    legend.text = element_text(size = 14),     # 图例刻度
+  ))       +labs(title = "Whole Arena",x = x_label, y = y_label1,color = "Conversion Rate") +theme(
+    axis.text = element_text(size = 14),       # 
+    axis.title = element_text(size = 15),      # 
+    legend.text = element_text(size = 14),     #
     legend.title = element_text(size = 16),
-    plot.title = element_text(size = 16)     # 图例标题
+    plot.title = element_text(size = 16)     #
   )
+p_1dpop_line
+
 
 df_con_20reps_01f<- filter(df_con_20reps_values,df_con_20reps_values$conversion_rates == 0.1) %>%select(generation,conversion_rates,d3_freq)
 df_con_20reps_05f<- filter(df_con_20reps_values,df_con_20reps_values$conversion_rates == 0.5)%>%select(generation,conversion_rates,d3_freq)
@@ -688,13 +586,14 @@ p_1ddf_line <- ggplot(linedf_all, aes(x = as.numeric(generation), y = as.numeric
     "0.1" = "#FC9272",
     "0.5" = "#EF3B2C",
     "1" = "#67000D"
-  ))       +labs(x = x_label, y = y_label,color = "Conversion Rate") +theme(
-    axis.text = element_text(size = 14),       # 坐标轴刻度
-    axis.title = element_text(size = 15),      # 坐标轴标题
-    legend.text = element_text(size = 14),     # 图例刻度
+  ))       +labs(title = "Whole Arena",x = x_label, y = y_label,color = "Conversion Rate") +theme(
+    axis.text = element_text(size = 14),       # 
+    axis.title = element_text(size = 15),      # 
+    legend.text = element_text(size = 14),     # 
     legend.title = element_text(size = 16),
-    plot.title = element_text(size = 16)     # 图例标题
+    plot.title = element_text(size = 16)     # 
   )
+p_1ddf_line
 library(ggpubr)
 ggarrange(p_1dpop_line,p_1ddf_line,ncol = 2,nrow = 1)
 
@@ -729,17 +628,17 @@ x_label<- "Generation"
 y_label1<- "Average Population Size"
 p_1dpop_line_leftl <- ggplot(linepop_all_left, aes(x = as.numeric(generation), y = as.numeric(mean_pop_size), color = conversion_rates)) +
   geom_line(size = 1.2) +
-  theme_classic() +
+  theme_classic() +ylim(0,1500)+
   scale_color_manual(values = c(
     "0.1" = "#FC9272",
     "0.5" = "#EF3B2C",
     "1" = "#67000D"
-  ))       +labs(x = x_label, y = y_label1,color = "Conversion Rate") +theme(
-    axis.text = element_text(size = 14),       # 坐标轴刻度
-    axis.title = element_text(size = 15),      # 坐标轴标题
-    legend.text = element_text(size = 14),     # 图例刻度
+  ))       +labs(title = "Left 12% of Arena",x = x_label, y = y_label1,color = "Conversion Rate") +theme(
+    axis.text = element_text(size = 14),       # 
+    axis.title = element_text(size = 15),      # 
+    legend.text = element_text(size = 14),     # 
     legend.title = element_text(size = 16),
-    plot.title = element_text(size = 16)     # 图例标题
+    plot.title = element_text(size = 16)     # 
   )
 p_1dpop_line_leftl
 
@@ -777,7 +676,7 @@ p_1ddf_linel <- ggplot(linedf_all_left, aes(x = as.numeric(generation), y = as.n
     "0.1" = "#FC9272",
     "0.5" = "#EF3B2C",
     "1" = "#67000D"
-  ))       +labs(x = x_label, y = y_label,color = "Conversion Rate") +theme(
+  ))       +labs(title = "Left 12% of Arena",x = x_label, y = y_label,color = "Conversion Rate") +theme(
     axis.text = element_text(size = 14),       # 坐标轴刻度
     axis.title = element_text(size = 15),      # 坐标轴标题
     legend.text = element_text(size = 14),     # 图例刻度
@@ -785,6 +684,10 @@ p_1ddf_linel <- ggplot(linedf_all_left, aes(x = as.numeric(generation), y = as.n
     plot.title = element_text(size = 16)     # 图例标题
   )
 p_1ddf_linel
+
+
+
+
 library(ggpubr)
 ggarrange(p_1dpop_line,p_1ddf_line,ncol = 2,nrow = 1)
 ggarrange(p_1dpop_line_leftl,p_1ddf_linel,ncol = 2,nrow = 1)
@@ -794,9 +697,7 @@ ggarrange(p_1dpop_line_leftl,p_1ddf_linel,ncol = 2,nrow = 1)
 
 
 
-
-
-##################################################box plots for conversion rate########################################################
+############################################################box plots for conversion rate#######################################################################
 two_element_conversion_test_mod <-  read.csv("/Users/alexgjl/Desktop/gene_drive/果蝇daisychain/Conversion_Data.csv",
                                              stringsAsFactors=F, header=T)
 
@@ -848,7 +749,7 @@ con_2element_all$Line<- factor(con_2element_all$Line,levels =  c("Cas9 Element",
 
 con_2element_all$Gender<- factor(con_2element_all$Gender,levels =  c("♂","♀"))
 
-
+############################################################Figure S3###########################################################################
 p_all <- box_inheritance2(con_2element_all)
 p_all+
   patchwork::plot_annotation(
@@ -872,6 +773,7 @@ mean_c9 <- con_grnas %>%
 
 
 #triple-elements carrier
+############################################################Figure 5###########################################################################
 
 three_element_conversion_test_sup$Group <- c(1:27)
 three_element_conversion_test_mod$Group <- c(1:35)
@@ -1007,14 +909,13 @@ mean_sup3 <- three_sup_all %>%
 
 
 
-#做一个illustrative figure，展示驱动基因频率的变化
+##################################################Figure 1#######################################################
 setwd("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/Daisy_PAN/publish_scale_nongl_data/publish_scale_con_0402_bino_m8_lethal")
 con_total <-  read.csv("con_nonGL.csv",
                        stringsAsFactors=F, header=F)
 
 df <- con_total
 df1 <- df[-1,]
-##8是dropsize，9是embres
 parameter_varied<- select(df1,V9)
 drop_varied<- select(df1,V8)
 
@@ -1022,19 +923,14 @@ drop_varied<- select(df1,V8)
 drop_varied$drop_size <- drop_varied$V8
 
 df_parameters <- cbind(drop_varied,parameter_varied)
-df_parameters <- select(df_parameters,drop_size,V9)#选择修改的两个参数
-
-#df_parameters$drop_size <- as.numeric(df_parameters$drop_size)
-# df_parameters$V9<- as.numeric( df_parameters$V9)
-#next：提取pop_size
-interval <- 9#每9列提取一次，永远不变
+df_parameters <- select(df_parameters,drop_size,V9)#
+interval <- 9#
 
 
 
 selected_dr1 <- seq(4, ncol(df1), by = interval)
 selected_dr2 <- seq(5, ncol(df1), by = interval)
 selected_dr3 <- seq(6, ncol(df1), by = interval)
-# 根据列索引选取dataframe的几列，生成只含有popsize的dataframe：df_pop
 df_dr1 <- df1[, selected_dr1]
 df_dr2 <- df1[, selected_dr2]
 df_dr3 <- df1[, selected_dr3]
@@ -1130,7 +1026,6 @@ dr_freq_values_all$gene <- factor(
   )
 )
 
-# 绘图
 p_illustrate <- ggplot(dr_freq_values_all, aes(
   x = as.numeric(generation),
   y = as.numeric(mean),
@@ -1163,16 +1058,21 @@ p_illustrate
 
 
 
+#viability test
+################################################################ Figure S4 ################################################################
+
 rm(list = ls())
 data_fitness <-  read.csv("/Users/alexgjl/Desktop/gene_drive/果蝇daisychain/bbahd_viability.csv",
                         stringsAsFactors=F, header=T)
+
+
+
 library(ggplot2)
 library(dplyr)
-
+library(patchwork)  
 data_fitness$viability <- data_fitness$num_adults/data_fitness$num_eggs
 
 plot_eggs_by_parent <- function(data) {
-  # 计算统计量
   stats <- data %>%
     group_by(Group) %>%
     summarise(
@@ -1180,26 +1080,25 @@ plot_eggs_by_parent <- function(data) {
       sd = sd(num_eggs, na.rm = TRUE),
       n = n(),
       se = sd / sqrt(n),
-      label = ifelse(is.na(se), 
-                     paste0("Mean = ", round(mean, 1)),   # se为NA时只显示均值
+      label = ifelse(is.na(se),
+                     paste0("Mean = ", round(mean, 1)),
                      paste0("Mean = ", round(mean, 1), " ± ", round(se, 1))
       ),
       .groups = "drop"
-    ) %>%
-    filter(!is.na(label))  # 只保留有 label 的行
+    )
   
-  # 颜色
-  group_colors <- c("Triple heterozygote female" = "#A50F15", "w1118 female" = "#FF9933")
+  group_colors <- c("Triple heterozygote female" = "#A50F15",
+                    "w1118 female" = "#FF9933")
   
-  # 绘图
-  p <- ggplot(data, aes(x = Group, y = num_eggs, fill = Group)) +
+  p <- ggplot(data, aes(x = Group, y = num_eggs,
+                        size = num_eggs, fill = Group)) +
     geom_jitter(
-      shape = 21,  # 填充圆点
-      color = "black",  # 黑边
+      shape = 21,
+      color = "black",
       stroke = 0.4,
-      position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.5),
-      alpha = 0.7,
-      size = 7
+      position = position_jitterdodge(jitter.width = 0.1,
+                                      dodge.width = 0.5),
+      alpha = 0.7
     ) +
     geom_segment(
       data = stats,
@@ -1216,164 +1115,88 @@ plot_eggs_by_parent <- function(data) {
     geom_text(
       data = stats,
       aes(
-        x =1 + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
-        y =ifelse(Group == "Triple heterozygote female", 45, 55),
-        label = label
-      ),
-    color = "black",
-      size = 3.5,
-      show.legend = FALSE,
-      inherit.aes = FALSE
-    ) +
-    scale_fill_manual(values = group_colors) +
-    labs(x = "", y = "Number of Eggs", fill = "Group") +
-    theme_minimal(base_size = 14)
-  
-  return(p)
-}
-#plot_adults_by_parent <- function(data) {
-  # 计算统计量
-  stats <- data %>%
-    group_by(Parent, Group) %>%
-    summarise(
-      mean = mean(num_adults, na.rm = TRUE),
-      sd = sd(num_adults, na.rm = TRUE),
-      n = n(),
-      se = sd / sqrt(n),
-      label = ifelse(is.na(se), 
-                     paste0("Mean = ", round(mean, 1)),   # se为NA时只显示均值
-                     paste0("Mean = ", round(mean, 1), " ± ", round(se, 1))
-      ),
-      .groups = "drop"
-    ) %>%
-    filter(!is.na(label))  # 只保留有 label 的行
-  
-  # 颜色
-  group_colors <- c("Triple heterozygote female" = "#A50F15", "w1118 female" = "#FF9933")
-  
-  # 绘图
-  p <- ggplot(data, aes(x = factor(Parent), y = num_adults, fill = Group)) +
-    geom_jitter(
-      shape = 21,  # 填充圆点
-      color = "black",  # 黑边
-      stroke = 0.4,
-      position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.5),
-      alpha = 0.7,
-      size = 7
-    ) +
-    geom_segment(
-      data = stats,
-      aes(
-        x = as.numeric(factor(Parent)) + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
-        xend = as.numeric(factor(Parent)) + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
-        y = mean,
-        yend = mean
-      ),
-      color = "black",
-      size = 1.5,
-      inherit.aes = FALSE
-    ) +
-    geom_text(
-      data = stats,
-      aes(
-        x = as.numeric(factor(Parent)) + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
+        x = 1 + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
         y = ifelse(Group == "Triple heterozygote female", 45, 55),
         label = label
       ),
       color = "black",
       size = 3.5,
-      show.legend = FALSE,
       inherit.aes = FALSE
     ) +
     scale_fill_manual(values = group_colors) +
-    labs(x = "Parent", y = "Number of Adults", fill = "Group") +
-    theme_minimal(base_size = 14)
+    labs(x = "", y = "Number of Eggs per Day", fill = "Group") +
+    scale_size_continuous(range = c(2, 6)) + # 
+    ylim(0, 70) +
+    theme_classic(base_size = 14)
   
   return(p)
 }
+
 plot_viability_by_parent <- function(data) {
-  # 计算统计量
   stats <- data %>%
-    group_by( Group) %>%
+    group_by(Group) %>%
     summarise(
       mean = mean(viability, na.rm = TRUE),
       sd = sd(viability, na.rm = TRUE),
       n = n(),
       se = sd / sqrt(n),
-      label = ifelse(is.na(se), 
-                     paste0("Mean = ", round(mean, 1)),   # se为NA时只显示均值
+      label = ifelse(is.na(se),
+                     paste0("Mean = ", round(mean, 1)),
                      paste0("Mean = ", round(mean, 1), " ± ", round(se, 1))
       ),
       .groups = "drop"
-    ) %>%
-    filter(!is.na(label))  # 
+    )
   
-  # 颜色
-  group_colors <- c("Triple heterozygote female" = "#A50F15", "w1118 female" = "#FF9933")
+  group_colors <- c("Triple heterozygote female" = "#A50F15",
+                    "w1118 female" = "#FF9933")
   
-  # 绘图
-  p <- ggplot(data, aes(x = Group, y = viability, fill = Group)) +
+  p <- ggplot(data, aes(x = Group, y = viability,
+                        size = num_eggs, fill = Group)) +
     geom_jitter(
-      shape = 21,  # 填充圆点
-      color = "black",  # 黑边
-      stroke = 0.4,
-      position = position_jitterdodge(jitter.width = 0.1, dodge.width = 0.5),
-      alpha = 0.7,
-      size = 7
-    ) +
-    geom_segment(
-      data = stats,
-      aes(
-        x = 1 + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
-        xend = 1 + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
-        y = mean,
-        yend = mean
-      ),
+      shape = 21,
       color = "black",
-      size = 1.5,
-      inherit.aes = FALSE
-    )  +
+      stroke = 0.4,
+      position = position_jitterdodge(jitter.width = 0.1,
+                                      dodge.width = 0.5),
+      alpha = 0.7
+    ) +
     scale_fill_manual(values = group_colors) +
     labs(x = "", y = "Egg to Adult Viability", fill = "Group") +
-    theme_minimal(base_size = 14)
+    scale_size_continuous(range = c(2, 6)) + # 
+    theme_classic(base_size = 14)
+  
   return(p)
 }
 
-data_fitness$Group[which(data_fitness$Group == "EXP")] <- "Triple heterozygote female"
-data_fitness$Group[which(data_fitness$Group == "CON")] <- "w1118 female"
 
-stats <- data_fitness %>%
-  group_by( Group) %>%
-  summarise(
-    mean = mean(num_eggs, na.rm = TRUE),
-    sd = sd(num_eggs, na.rm = TRUE),
-    n = n(),
-    se = sd / sqrt(n),
-    label = ifelse(is.na(se), 
-                   paste0("Mean = ", round(mean, 1)),   # se为NA时只显示均值
-                   paste0("Mean = ", round(mean, 1), " ± ", round(se, 1))
-    ),
-    .groups = "drop"
-  ) 
+data_fitness$Group[data_fitness$Group == "EXP"] <- "Triple heterozygote female"
+data_fitness$Group[data_fitness$Group == "CON"] <- "w1118 female"
 
-plot_eggs_by_parent(data_fitness)+theme_classic()  +theme(
-  axis.text = element_text(size = 16),       # 坐标轴刻度
-  axis.title = element_text(size = 17),      # 坐标轴标题
-  legend.text = element_text(size = 16),     # 图例刻度
-  legend.title = element_text(size = 18),
-  plot.title = element_text(size = 18)     # 图例标题
-)
+data_fitness <- filter(data_fitness, viability < 2)
 
-data_fitness <- filter(data_fitness ,data_fitness $viability<2)
-plot_viability_by_parent(data_fitness)+theme_classic()+theme(
-  axis.text = element_text(size = 16),       # 坐标轴刻度
-  axis.title = element_text(size = 17),      # 坐标轴标题
-  legend.text = element_text(size = 16),     # 图例刻度
-  legend.title = element_text(size = 18),
-  plot.title = element_text(size = 18)     # 图例标题
-)
+p1 <- plot_eggs_by_parent(data_fitness) +
+  theme(
+    axis.text = element_text(size = 16),
+    axis.title = element_text(size = 17),
+    legend.text = element_text(size = 16),
+    legend.title = element_text(size = 18),
+    plot.title = element_text(size = 18)
+  )
 
+p2 <- plot_viability_by_parent(data_fitness) +
+  theme(
+    axis.text = element_text(size = 16),
+    axis.title = element_text(size = 17),
+    legend.text = element_text(size = 16),
+    legend.title = element_text(size = 18),
+    plot.title = element_text(size = 18)
+  )
 
+combined <- (p1 + p2) + 
+  plot_layout(guides = "collect") & 
+  theme(legend.position = "bottom")  
+
+combined
 
 
 mean_eggs <- data_fitness %>%
@@ -1409,17 +1232,13 @@ mean_eggs <- data_fitness %>%
  
  
  
- 
- #################### #################### #################### #################### #################### #################### #################### #################### #################### #################### 
- #################### #################### #################### #################### #################### #################### #################### 
- #################### #################### #################### #################### #################### #################### ####################
- 
+ ######################################################Figure 6 cage data ############################################################ 
+
  
  library(ggplot2)
  library(dplyr)
  cage_data <-  read.csv("/Users/alexgjl/Desktop/gene_drive/experiments/cage_data.csv",stringsAsFactors=F, header=T)
  
- # 自定义颜色：红、黄、蓝
  group_colors <- c("#A50F15", "#f6e09d", "#4d97cd")
  
  cage_ahd<- select(cage_data,Freq_AHD,Group,Generation)
@@ -1432,7 +1251,7 @@ mean_eggs <- data_fitness %>%
    scale_color_manual(values = group_colors) +
    labs(
      x = "Generation",
-     y = "Frequency",
+     y = "Carrier Frequency",
      color = "Group"
    ) +
    theme_minimal(base_size = 14)+theme_classic()+ylim(0,1)
@@ -1444,7 +1263,7 @@ mean_eggs <- data_fitness %>%
    scale_color_manual(values = group_colors) +
    labs(
      x = "Generation",
-     y = "Frequency",
+     y = "Carrier Frequency",
      color = "Group"
    ) +
    theme_minimal(base_size = 14)+theme_classic()+ylim(0,1)
@@ -1456,7 +1275,7 @@ mean_eggs <- data_fitness %>%
    scale_color_manual(values = group_colors) +
    labs(
      x = "Generation",
-     y = "Frequency",
+     y = "Carrier Frequency",
      color = "Group"
    ) +
    theme_minimal(base_size = 14)+theme_classic()+ylim(0,1)
@@ -1470,13 +1289,13 @@ mean_eggs <- data_fitness %>%
  
  
  ########################################arrange slim data####################################################################
- cage_mod   <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/cage_simulation_pan/cage_modification/cage_data_mod0901.csv",
+ cage_mod   <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/cage_simulation_pan/cage_modification/cage_data_mod0915.csv",
                          stringsAsFactors=F, header=F)
  
  cage_mod <- cage_mod[-c(12, 13,14), ]
  cage_mod$rep <- c(1:100)
  interval <- 10
- # 使用 seq() 函数生成要选取的列索引
+ 
  selected_columns_freq1 <- seq(4, ncol(cage_mod), by = interval)
  df_freq1_1 <- cage_mod[, selected_columns_freq1]
  df_freq1_1<- as.data.frame(lapply(df_freq1_1, as.numeric))
@@ -1570,13 +1389,12 @@ mean_eggs <- data_fitness %>%
  ####################################add another group without fitness multiplier########################################
  ####################################################################################################################################
  
- cage_mod_control   <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/cage_simulation_pan/cage_modification/cage_mod_control0901.csv",
+ cage_mod_control   <-  read.csv("/Users/alexgjl/Desktop/gene_drive/modeling/Daisy_drives/cage_simulation_pan/cage_modification/cage_data_mod_control0915.csv",
                          stringsAsFactors=F, header=F)
  
  cage_mod_control <- cage_mod_control[-c(12, 13,14), ]
  cage_mod_control$rep <- c(1:100)
  interval <- 10
- # 使用 seq() 函数生成要选取的列索引
  selected_columns_freq1 <- seq(4, ncol(cage_mod_control), by = interval)
  df_freq1_1 <- cage_mod_control[, selected_columns_freq1]
  df_freq1_1<- as.data.frame(lapply(df_freq1_1, as.numeric))
@@ -1714,14 +1532,15 @@ mean_eggs <- data_fitness %>%
      color = "Group"
    ) +
    theme_classic(base_size = 14) +
-   ylim(0, 1)+labs(x = "Generation", y = "Frequency",color = "Cage") +theme(
-     axis.text = element_text(size = 14),       # 坐标轴刻度
-     axis.title = element_text(size = 15),      # 坐标轴标题
-     legend.text = element_text(size = 14),     # 图例刻度
+   ylim(0, 1)+labs(x = "Generation", y = "Carrier Frequency",color = "Cage") +theme(
+     axis.text = element_text(size = 14),       # 
+     axis.title = element_text(size = 15),      # 
+     legend.text = element_text(size = 14),     # 
      legend.title = element_text(size = 16),
-     plot.title = element_text(size = 16)     # 图例标题
+     plot.title = element_text(size = 16)     # 
    ) 
 
+ p_nondrive
  
  p_cas9 <- ggplot() +
    
@@ -1770,12 +1589,12 @@ mean_eggs <- data_fitness %>%
      color = "Group"
    ) +
    theme_classic(base_size = 14) +
-   ylim(0, 1)+labs(x = "Generation", y = "Frequency",color = "Cage") +theme(
-     axis.text = element_text(size = 14),       # 坐标轴刻度
-     axis.title = element_text(size = 15),      # 坐标轴标题
-     legend.text = element_text(size = 14),     # 图例刻度
+   ylim(0, 1)+labs(x = "Generation", y = "Carrier Frequency",color = "Cage") +theme(
+     axis.text = element_text(size = 14),       # 
+     axis.title = element_text(size = 15),      # 
+     legend.text = element_text(size = 14),     # 
      legend.title = element_text(size = 16),
-     plot.title = element_text(size = 16)     # 图例标题
+     plot.title = element_text(size = 16)     # 
    )
  
  p_ahd <- ggplot() +
@@ -1821,18 +1640,18 @@ mean_eggs <- data_fitness %>%
      color = "Group"
    ) +
    theme_classic(base_size = 14) +
-   ylim(0, 1)+labs(x = "Generation", y = "Frequency",color = "Cage") +theme(
-     axis.text = element_text(size = 14),       # 坐标轴刻度
-     axis.title = element_text(size = 15),      # 坐标轴标题
-     legend.text = element_text(size = 14),     # 图例刻度
+   ylim(0, 1)+labs(x = "Generation", y = "Carrier Frequency",color = "Cage") +theme(
+     axis.text = element_text(size = 14),       # 
+     axis.title = element_text(size = 15),      # 
+     legend.text = element_text(size = 14),     # 
      legend.title = element_text(size = 16),
-     plot.title = element_text(size = 16)     # 图例标题
+     plot.title = element_text(size = 16)     # 
    )
  
  
- p_nondrive +labs(title ="Non-drive Element Frequency")
- p_cas9+ labs(title ="Cas9 Element Frequency")
- p_ahd+ labs(title ="Modification Element Frequency")
+ p_nondrive +labs(title ="Frequency")
+ p_cas9+ labs(title ="Frequency")
+ p_ahd+ labs(title ="Frequency")
 
  
  #germline: also set
@@ -1849,10 +1668,203 @@ mean_eggs <- data_fitness %>%
  
 ###make embryo proportion to drive conversion as well
 #0.7 maybe
+
+ 
+ #binomial test
+ df <- data.frame(
+   Vial   = c(1,2,3,4,5,6,7,8),
+   RG     = c(31,31,3,31,22,23,36,24),
+   R      = c(23,29,1,29,21,20,35,15),
+   G      = c(7,8,0,3,5,3,6,4),
+   Wt     = c(6,8,1,4,7,4,9,8),
+   Group  = rep("Cas9-stl-male", 8)
+ )
+
+ successes <- sum(df$RG + df$R)
+ 
+ total <- sum(df$RG + df$G + df$R + df$Wt)
+ 
+ result <- binom.test(successes, total, p=0.5)
+ 
+ df <- data.frame(
+   Vial   = c(1,2,3,4,5,6,7,8,9,10,11),
+   RG     = c(5,
+              11,
+              11,
+              13,
+              7,
+              3,
+              5,
+              9,
+              17,
+              8,
+              8),
+   R      = c(2,
+              2,
+              2,
+              7,
+              5,
+              4,
+              2,
+              2,
+              4,
+              6,
+              6),
+   G      = c(11,
+              7,
+              16,
+              12,
+              9,
+              9,
+              6,
+              16,
+              8,
+              11,
+              12),
+   Wt     = c(1,
+              5,
+              4,
+              8,
+              4,
+              6,
+              3,
+              5,
+              1,
+              6,
+              1),
+   Group  = rep("Cas9-nond-female", 11)
+ )
  
  
+ df <- data.frame(
+   Vial   = c(1,2,3,4,5,6,7,8,9,10,11),
+   RG     = c(5,
+              11,
+              11,
+              13,
+              7,
+              3,
+              5,
+              9,
+              17,
+              8,
+              8),
+   R      = c(2,
+              2,
+              2,
+              7,
+              5,
+              4,
+              2,
+              2,
+              4,
+              6,
+              6),
+   G      = c(11,
+              7,
+              16,
+              12,
+              9,
+              9,
+              6,
+              16,
+              8,
+              11,
+              12),
+   Wt     = c(1,
+              5,
+              4,
+              8,
+              4,
+              6,
+              3,
+              5,
+              1,
+              6,
+              1),
+   Group  = rep("Cas9-nond-female", 11)
+ )
+ 
+ df1 <- read.table(text = "
+RbRG RbR RbG RbWT RG R G WT
+11 5 0 0 10 3 2 0
+3 2 0 0 3 1 0 0
+6 2 1 0 6 4 0 3
+2 0 0 0 0 0 0 0
+9 1 0 0 11 0 1 0
+6 0 0 0 8 0 1 1
+2 1 1 0 3 2 0 0
+3 0 0 0 6 0 0 0
+3 3 2 3 5 2 1 1
+1 0 2 0 6 0 1 0
+3 2 1 0 3 2 0 1
+3 0 0 0 1 1 0 1
+3 0 0 0 3 0 0 0
+3 1 0 0 1 1 1 0
+1 2 1 0 2 2 1 0
+2 0 0 1 7 1 1 1
+2 2 0 0 3 0 0 1
+5 2 0 0 5 1 0 1
+2 2 0 0 3 0 1 0
+1 2 0 0 2 0 0 0
+2 0 0 0 1 0 0 0
+", header = TRUE)
+ 
+ df2 <- read.table(text = "
+RbRG RbR RbG RbWT RG R G WT
+14 2 0 3 25 3 0 2
+5 3 2 0 7 0 1 1
+22 3 2 3 16 1 2 9
+10 6 0 0 11 7 1 7
+16 7 2 4 15 4 0 4
+6 3 2 0 11 2 1 1
+20 7 2 4 29 14 1 6
+11 8 0 2 4 2 1 7
+2 1 0 0 5 2 0 0
+20 5 0 2 17 0 0 2
+3 0 0 1 7 1 1 1
+23 11 1 4 22 1 4 9
+16 7 0 0 17 2 3 9
+31 12 1 7 32 6 1 7
+18 4 0 3 18 5 1 1
+", header = TRUE)
  
  
+ # ---------------- df3 ----------------
+ df3 <- read.table(text = "
+RbRG RbR RbG RbWT RG R G WT
+33 5 4 0 32 10 7 3
+16 2 0 0 12 3 0 0
+6 1 2 0 6 4 3 0
+7 0 0 0 5 1 2 2
+16 1 1 0 9 2 2 3
+31 4 5 2 26 5 12 3
+18 7 2 4 19 6 1 1
+17 8 2 2 10 4 5 1
+7 1 1 0 4 1 0 0
+6 3 3 1 13 1 2 2
+9 1 0 0 4 2 0 0
+", header = TRUE)
  
- 
+ # ---------------- df4 ----------------
+ df4 <- read.table(text = "
+RbRG RbR RbG RbWT RG R G WT
+17 14 0 0 14 4 11 6
+23 18 0 0 22 17 7 7
+22 6 0 0 18 4 14 7
+25 9 0 0 19 12 9 8
+24 9 0 0 11 9 7 7
+20 7 0 0 22 13 6 3
+9 1 0 0 2 2 8 5
+11 6 0 0 9 6 7 3
+31 17 0 0 13 23 7 8
+21 8 0 0 10 9 1 3
+14 4 0 0 18 0 4 1
+38 24 0 0 15 15 12 11
+37 20 0 0 31 9 13 5
+30 19 0 0 18 14 13 8
+4 0 0 0 2 0 1 0
+11 5 0 0 10 3 2 0
+", header = TRUE)
+
  
