@@ -410,7 +410,7 @@ line_con <- function(df,title){
       title = title,
       x = "Generation",
       y = "Non-drive Element Frequency",
-      color = "Conversion Rate"
+      color = "Drive Conversion Rate"
     ) +
     theme(
       axis.text = element_text(size = 14),
@@ -435,7 +435,7 @@ line_con <- function(df,title){
       title = title,
       x = 'Generation',
       y = "Cas9 Allele Frequency",
-      color = "Conversion Rate"
+      color = "Drive Conversion Rate"
     ) +
     theme(
       axis.text = element_text(size = 14),
@@ -508,7 +508,15 @@ p_con_1d_meanpop+xlab("Relative Release Size")
 
 
 
-################################################################Figure S2#######################################################################
+
+
+
+
+
+
+
+
+################################################################Figure S3#######################################################################
 df_con_20reps_values <- df_con_20reps_final[-1,]
 df_con_20reps_values<- df_con_20reps_values[,-12]
 names(df_con_20reps_values) <- c("result","size_all","generation" , "drop_size","conversion_rates","slice" ,
@@ -543,7 +551,7 @@ y_label1<- "Average Population Size"
 
 p_1dpop_line <- ggplot(linepop_all, aes(x = as.numeric(generation), y = as.numeric(mean_pop_size), color = conversion_rates)) +
   geom_line(size = 1.2) +
-  theme_classic() +ylim(0,10500)+
+  theme_classic() +
   scale_color_manual(values = c(
     "0.1" = "#FC9272",
     "0.5" = "#EF3B2C",
@@ -555,7 +563,7 @@ p_1dpop_line <- ggplot(linepop_all, aes(x = as.numeric(generation), y = as.numer
     legend.title = element_text(size = 16),
     plot.title = element_text(size = 16)     #
   )
-p_1dpop_line
+
 
 
 df_con_20reps_01f<- filter(df_con_20reps_values,df_con_20reps_values$conversion_rates == 0.1) %>%select(generation,conversion_rates,d3_freq)
@@ -628,7 +636,7 @@ x_label<- "Generation"
 y_label1<- "Average Population Size"
 p_1dpop_line_leftl <- ggplot(linepop_all_left, aes(x = as.numeric(generation), y = as.numeric(mean_pop_size), color = conversion_rates)) +
   geom_line(size = 1.2) +
-  theme_classic() +ylim(0,1500)+
+  theme_classic() +
   scale_color_manual(values = c(
     "0.1" = "#FC9272",
     "0.5" = "#EF3B2C",
@@ -640,7 +648,19 @@ p_1dpop_line_leftl <- ggplot(linepop_all_left, aes(x = as.numeric(generation), y
     legend.title = element_text(size = 16),
     plot.title = element_text(size = 16)     # 
   )
-p_1dpop_line_leftl
+
+p_1dpop_line
+
+p_1dpop_line+scale_y_continuous(
+  limits = c(0, 10500),
+  breaks = c(0, 2500, 5000, 7500, 10000),
+  labels = c("0", "2500", "5000", "7500", "10000")
+) 
+p_1dpop_line_leftl+scale_y_continuous(
+  limits = c(0, 10500),
+  breaks = c(0, 2500, 5000, 7500, 10000),
+  labels = c("0", "2500", "5000", "7500", "10000")
+) 
 
 
 
@@ -669,6 +689,10 @@ linedf_all_left$conversion_rates <- as.factor(linedf_all_left$conversion_rates)
 x_label<- "Generation"
 y_label<- "Average Suppression Element Frequency"
 
+
+
+
+
 p_1ddf_linel <- ggplot(linedf_all_left, aes(x = as.numeric(generation), y = as.numeric(mean_d3f), color = conversion_rates)) +
   geom_line(size = 1.2) +
   theme_classic() +
@@ -683,15 +707,23 @@ p_1ddf_linel <- ggplot(linedf_all_left, aes(x = as.numeric(generation), y = as.n
     legend.title = element_text(size = 16),
     plot.title = element_text(size = 16)     # 图例标题
   )
-p_1ddf_linel
-
+p_1ddf_linel+scale_y_continuous(
+  limits = c(0, 1),
+  breaks = c(0, 0.25, 0.5, 0.75, 1),
+  labels = c("0.0", "0.25", "0.5", "0.75", "1")
+) 
+p_1ddf_line+scale_y_continuous(
+  limits = c(0, 1),
+  breaks = c(0, 0.25, 0.5, 0.75, 1),
+  labels = c("0.0", "0.25", "0.5", "0.75", "1")
+) 
 
 
 
 library(ggpubr)
 ggarrange(p_1dpop_line,p_1ddf_line,ncol = 2,nrow = 1)
 ggarrange(p_1dpop_line_leftl,p_1ddf_linel,ncol = 2,nrow = 1)
-
+#改p_1ddf_line和p_1dpop_line_leftl
 
 
 
@@ -749,7 +781,7 @@ con_2element_all$Line<- factor(con_2element_all$Line,levels =  c("Cas9 Element",
 
 con_2element_all$Gender<- factor(con_2element_all$Gender,levels =  c("♂","♀"))
 
-############################################################Figure S3###########################################################################
+############################################################Figure S4###########################################################################
 p_all <- box_inheritance2(con_2element_all)
 p_all+
   patchwork::plot_annotation(
@@ -1052,149 +1084,179 @@ p_illustrate <- ggplot(dr_freq_values_all, aes(
 p_illustrate
 
 
-
-
-
-
+p_illustrate <- ggplot(
+  dr_freq_values_all,
+  aes(
+    x = as.numeric(generation),
+    y = as.numeric(mean),
+    color = gene
+  )
+) +
+  geom_line(linewidth = 1.2) +
+  
+  # Initial frequency at generation 10
+  geom_point(
+    data = subset(dr_freq_values_all, as.numeric(generation) == 10),
+    aes(
+      shape = gene,
+      fill = gene
+    ),
+    size = 4,
+    stroke = 1.2
+  ) +
+  
+  scale_color_manual(values = c(
+    "Homing suppression drive" = "#A50F15",
+    "Daisy-chain suppression element" = "#FF9933",
+    "Daisy-chain Cas9 element" = "#1c54a8",
+    "Daisy-chain non-drive element" = "#FF6F61"
+  )) +
+  
+  # Make the initial-frequency points hollow
+  scale_fill_manual(values = c(
+    "Homing suppression drive" = "transparent",
+    "Daisy-chain suppression element" = "transparent",
+    "Daisy-chain Cas9 element" = "transparent",
+    "Daisy-chain non-drive element" = "transparent" 
+  )) +
+  
+  scale_shape_manual(values = c(
+    "Homing suppression drive" = 21,       # circle
+    "Daisy-chain suppression element" = 4, # square
+    "Daisy-chain Cas9 element" = 24,       # triangle
+    "Daisy-chain non-drive element" = 23   # diamond
+  )) +
+  
+  xlim(10, 50) +
+  xlab("Generation") +
+  ylab("Allele frequency") +
+  
+  theme_classic() +
+  theme(
+    axis.text = element_text(size = 14),
+    axis.title = element_text(size = 15),
+    legend.text = element_text(size = 14),
+    legend.title = element_text(size = 16)
+  )
+p_illustrate
 
 
 #viability test
-################################################################ Figure S4 ################################################################
+################################################################ Figure S5 ################################################################
 
 rm(list = ls())
 data_fitness <-  read.csv("/Users/alexgjl/Desktop/gene_drive/果蝇daisychain/bbahd_viability.csv",
                         stringsAsFactors=F, header=T)
 
-
+data_fitness <-  read.csv("/Users/alexgjl/Desktop/gene_drive/daisy_chain_script/revise_advanced_science/bbstl_viability.csv",
+                          stringsAsFactors=F, header=T)
 
 library(ggplot2)
 library(dplyr)
 library(patchwork)  
-data_fitness$viability <- data_fitness$num_adults/data_fitness$num_eggs
+data_fitness$viability <- data_fitness$num_adults / data_fitness$num_eggs
 
 plot_eggs_by_parent <- function(data) {
-  stats <- data %>%
-    group_by(Group) %>%
-    summarise(
-      mean = mean(num_eggs, na.rm = TRUE),
-      sd = sd(num_eggs, na.rm = TRUE),
-      n = n(),
-      se = sd / sqrt(n),
-      label = ifelse(is.na(se),
-                     paste0("Mean = ", round(mean, 1)),
-                     paste0("Mean = ", round(mean, 1), " ± ", round(se, 1))
-      ),
-      .groups = "drop"
-    )
+  group_colors <- c(
+    "Triple heterozygote female" = "#A50F15",
+    "w1118 female" = "#FF9933"
+  )
   
-  group_colors <- c("Triple heterozygote female" = "#A50F15",
-                    "w1118 female" = "#FF9933")
+  legend_labels <- c(
+    "Triple heterozygote female" = "Triple heterozygote female",
+    "w1118 female" = "<i>w<sup>1118</sup></i> female"
+  )
   
-  p <- ggplot(data, aes(x = Group, y = num_eggs,
-                        size = num_eggs, fill = Group)) +
+  ggplot(data, aes(x = Group, y = num_eggs, size = num_eggs, fill = Group)) +
     geom_jitter(
       shape = 21,
       color = "black",
       stroke = 0.4,
-      position = position_jitterdodge(jitter.width = 0.1,
-                                      dodge.width = 0.5),
+      position = position_jitter(width = 0.12, height = 0),
       alpha = 0.7
     ) +
-    geom_segment(
-      data = stats,
-      aes(
-        x = 1 + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
-        xend = 1 + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
-        y = mean,
-        yend = mean
-      ),
-      color = "black",
-      size = 1.5,
-      inherit.aes = FALSE
+    scale_fill_manual(
+      values = group_colors,
+      breaks = c("Triple heterozygote female", "w1118 female"),
+      labels = legend_labels
     ) +
-    geom_text(
-      data = stats,
-      aes(
-        x = 1 + ifelse(Group == "Triple heterozygote female", -0.15, 0.15),
-        y = ifelse(Group == "Triple heterozygote female", 45, 55),
-        label = label
-      ),
-      color = "black",
-      size = 3.5,
-      inherit.aes = FALSE
+    scale_x_discrete(
+      limits = c("Triple heterozygote female", "w1118 female"),
+      labels = legend_labels
     ) +
-    scale_fill_manual(values = group_colors) +
+    scale_size_continuous(range = c(2, 6)) +
     labs(x = "", y = "Number of Eggs per Day", fill = "Group") +
-    scale_size_continuous(range = c(2, 6)) + # 
     ylim(0, 70) +
-    theme_classic(base_size = 14)
-  
-  return(p)
+    theme_classic(base_size = 14) +
+    theme(
+      axis.text.x = element_markdown(),
+      legend.text = element_markdown()
+    )
 }
 
 plot_viability_by_parent <- function(data) {
-  stats <- data %>%
-    group_by(Group) %>%
-    summarise(
-      mean = mean(viability, na.rm = TRUE),
-      sd = sd(viability, na.rm = TRUE),
-      n = n(),
-      se = sd / sqrt(n),
-      label = ifelse(is.na(se),
-                     paste0("Mean = ", round(mean, 1)),
-                     paste0("Mean = ", round(mean, 1), " ± ", round(se, 1))
-      ),
-      .groups = "drop"
-    )
+  group_colors <- c(
+    "Triple heterozygote female" = "#A50F15",
+    "w1118 female" = "#FF9933"
+  )
   
-  group_colors <- c("Triple heterozygote female" = "#A50F15",
-                    "w1118 female" = "#FF9933")
+  legend_labels <- c(
+    "Triple heterozygote female" = "Triple heterozygote female",
+    "w1118 female" = "<i>w<sup>1118</sup></i> female"
+  )
   
-  p <- ggplot(data, aes(x = Group, y = viability,
-                        size = num_eggs, fill = Group)) +
+  ggplot(data, aes(x = Group, y = viability, size = num_eggs, fill = Group)) +
     geom_jitter(
       shape = 21,
       color = "black",
       stroke = 0.4,
-      position = position_jitterdodge(jitter.width = 0.1,
-                                      dodge.width = 0.5),
+      position = position_jitter(width = 0.12, height = 0),
       alpha = 0.7
     ) +
-    scale_fill_manual(values = group_colors) +
+    scale_fill_manual(
+      values = group_colors,
+      breaks = c("Triple heterozygote female", "w1118 female"),
+      labels = legend_labels
+    ) +
+    scale_x_discrete(
+      limits = c("Triple heterozygote female", "w1118 female"),
+      labels = legend_labels
+    ) +
+    scale_size_continuous(range = c(2, 6)) +
     labs(x = "", y = "Egg to Adult Viability", fill = "Group") +
-    scale_size_continuous(range = c(2, 6)) + # 
-    theme_classic(base_size = 14)
-  
-  return(p)
+    theme_classic(base_size = 14) +
+    theme(
+      axis.text.x = element_markdown(),
+      legend.text = element_markdown()
+    )
 }
-
 
 data_fitness$Group[data_fitness$Group == "EXP"] <- "Triple heterozygote female"
 data_fitness$Group[data_fitness$Group == "CON"] <- "w1118 female"
-
 data_fitness <- filter(data_fitness, viability < 2)
 
 p1 <- plot_eggs_by_parent(data_fitness) +
   theme(
     axis.text = element_text(size = 16),
     axis.title = element_text(size = 17),
-    legend.text = element_text(size = 16),
+    legend.text = element_markdown(size = 16),
     legend.title = element_text(size = 18),
     plot.title = element_text(size = 18)
-  )
+  ) +
+  labs(title = "Daisy-chain modification drive")
 
 p2 <- plot_viability_by_parent(data_fitness) +
   theme(
     axis.text = element_text(size = 16),
     axis.title = element_text(size = 17),
-    legend.text = element_text(size = 16),
+    legend.text = element_markdown(size = 16),
     legend.title = element_text(size = 18),
     plot.title = element_text(size = 18)
   )
 
-combined <- (p1 + p2) + 
-  plot_layout(guides = "collect") & 
-  theme(legend.position = "bottom")  
+combined <- (p1 + p2) +
+  plot_layout(guides = "collect") &
+  theme(legend.position = "bottom")
 
 combined
 
